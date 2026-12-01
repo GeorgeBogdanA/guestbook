@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Messenger\Exception\ExceptionInterface;
@@ -25,9 +26,11 @@ final class ConferenceController extends AbstractController
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private MessageBusInterface $bus,
+        private readonly MessageBusInterface    $bus,
     ){
     }
+
+    #[Cache(smaxage: 3600)]
     #[Route('/', name: 'homepage')]
     #[Route('/conference/', name: 'conference_index')]
     public function index(ConferenceRepository $conferenceRepository): Response
@@ -36,6 +39,16 @@ final class ConferenceController extends AbstractController
             'conferences' => $conferenceRepository->findAll(),
         ]);
     }
+
+    #[Cache(smaxage: 3600)]
+    #[Route('/conference_header', name: 'conference_header')]
+    public function conferenceHeader(ConferenceRepository $conferenceRepository): Response
+    {
+        return $this->render('conference/header.html.twig', [
+            'conferences' => $conferenceRepository->findAll(),
+        ]);
+    }
+
 
     /**
      * @throws RandomException
